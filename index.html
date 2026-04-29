@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Nurse Information System</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f8fb;
+}
+.header-image {
+    width: calc(100% - 40px);
+    max-width: 1450px;
+    margin: 20px auto 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.header-image img { width: 100%; }
+
+.container { 
+    max-width: 1450px; 
+    margin: 30px auto; 
+    padding: 20px; 
+}
+
+.title {
+    text-align: center;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    color: rgb(0, 110, 255); 
+}
+
+.form-grid { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 20px; 
+}
+
+.card { 
+    background: white; 
+    padding: 20px; 
+    border-radius: 12px; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+}
+
+h3 { 
+    background: #00b7ff; 
+    color: white; 
+    padding: 8px; 
+    border-radius: 6px; 
+}
+
+input, select, textarea {
+    width: 100%; 
+    padding: 8px; 
+    margin: 5px 0 12px;
+    border-radius: 6px; 
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%; 
+    padding: 10px; 
+    margin-top: 5px;
+    background: #00b7ff; 
+    color: white; 
+    border: none;
+    border-radius: 6px; 
+    cursor: pointer;
+}
+
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 10px; 
+}
+
+th, td { 
+    border: 1px solid #ccc; 
+    padding: 8px; 
+}
+
+th { 
+    background: #00b7ff; 
+    color: white; 
+}
+</style>
+</head>
+
+<body>
+
+<div class="header-image">
+<img src="bg.png">
+</div>
+
+<div class="container">
+<h2 class="title">STUDENT NURSE INFORMATION FORM</h2>
+
+<div class="form-grid">
+
+<!-- PERSONAL -->
+<div class="card">
+<h3>Personal Information</h3>
+<input id="name" placeholder="Name">
+<input type="date" id="birthdate">
+<input id="age" placeholder="Age">
+<select id="gender">
+<option>Male</option>
+<option>Female</option>
+<option>Preferably Not to Say</option>
+</select>
+<select id="civilStatus">
+<option>Single</option>
+<option>Married</option>
+<option>Divorced</option>
+</select>
+<input id="nationality" placeholder="Nationality">
+</div>
+
+<!-- CONTACT -->
+<div class="card">
+<h3>Contact</h3>
+<input id="address" placeholder="Address">
+<input id="contact" placeholder="Contact">
+<input id="email" placeholder="Email">
+</div>
+
+<!-- EMERGENCY -->
+<div class="card">
+<h3>Emergency Contact</h3>
+<input id="emergencyName" placeholder="Name">
+<input id="relationship" placeholder="Relationship">
+<input id="emergencyContact" placeholder="Contact Number">
+</div>
+
+<!-- HEALTH -->
+<div class="card">
+<h3>Health Information</h3>
+<input id="blood" placeholder="Blood Type">
+<textarea id="allergies" placeholder="Allergies"></textarea>
+<textarea id="conditions" placeholder="Medical Conditions"></textarea>
+<textarea id="medications" placeholder="Medications"></textarea>
+</div>
+
+<!-- ACADEMIC -->
+<div class="card">
+<h3>Academic Information</h3>
+<input id="school" placeholder="School">
+<input type="text" value="BS Nursing" disabled>
+<select id="year">
+<option>1st Year</option>
+<option>2nd Year</option>
+<option>3rd Year</option>
+<option>4th Year</option>
+</select>
+<input id="studentID" placeholder="Student ID">
+<input id="gpa" placeholder="GPA">
+</div>
+
+<!-- ROTATION -->
+<div class="card">
+<h3>Clinical Rotation</h3>
+<input id="rotationHospital" placeholder="Hospital">
+<input id="department" placeholder="Department">
+<input id="instructor" placeholder="Instructor">
+<input id="dutyHours" placeholder="Duty Hours">
+<button type="button" onclick="addRotation()">Add</button>
+
+<table id="rotationTable">
+<thead>
+<tr><th>Hospital</th><th>Dept</th><th>Instructor</th><th>Hours</th></tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+<!-- ATTENDANCE -->
+<div class="card">
+<h3>Attendance</h3>
+<input id="dutyDate" type="date">
+<input id="timeIn" type="time">
+<input id="timeOut" type="time">
+<select id="status">
+<option>Present</option>
+<option>Late</option>
+<option>Absent</option>
+</select>
+<button type="button" onclick="addAttendance()">Add</button>
+
+<table id="attendanceTable">
+<thead>
+<tr><th>Date</th><th>Time In</th><th>Time Out</th><th>Status</th></tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+<!-- TRAINING -->
+<div class="card">
+<h3>Training & Seminars</h3>
+<input id="trainingTitle" placeholder="Title">
+<input id="trainingDate" type="date">
+<input id="organizer" placeholder="Organizer">
+<button type="button" onclick="addTraining()">Add</button>
+
+<table id="trainingTable">
+<thead>
+<tr><th>Title</th><th>Date</th><th>Organizer</th></tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+</div>
+
+<br>
+<button type="button" onclick="submitForm()">Submit</button>
+
+<div id="output"></div>
+</div>
+
+<script>
+
+let rotationData = [];
+let attendanceData = [];
+let trainingData = [];
+let records = [];
+
+// ROTATION
+function addRotation(){
+    const hospital = document.getElementById("rotationHospital").value;
+    const dept = document.getElementById("department").value;
+    const instr = document.getElementById("instructor").value;
+    const hours = parseFloat(document.getElementById("dutyHours").value) || 0;
+
+    if(!hospital || !dept) return alert("Fill rotation fields");
+
+    rotationData.push({hospital, dept, instructor: instr, hours});
+
+    const row = document.querySelector("#rotationTable tbody").insertRow();
+    row.innerHTML = `<td>${hospital}</td><td>${dept}</td><td>${instr}</td><td>${hours}</td>`;
+}
+
+// ATTENDANCE
+function addAttendance(){
+    const date = document.getElementById("dutyDate").value;
+    const tin = document.getElementById("timeIn").value;
+    const tout = document.getElementById("timeOut").value;
+    const stat = document.getElementById("status").value;
+
+    if(!date || !tin || !tout) return alert("Complete attendance");
+
+    let hours = (new Date(`1970-01-01T${tout}`) - new Date(`1970-01-01T${tin}`)) / 3600000;
+    if(hours < 0) hours = 0;
+
+    attendanceData.push({date, tin, tout, status: stat, hours});
+
+    const row = document.querySelector("#attendanceTable tbody").insertRow();
+    row.innerHTML = `<td>${date}</td><td>${tin}</td><td>${tout}</td><td>${stat}</td>`;
+}
+
+// TRAINING
+function addTraining(){
+    const title = document.getElementById("trainingTitle").value;
+    const date = document.getElementById("trainingDate").value;
+    const org = document.getElementById("organizer").value;
+
+    if(!title || !date) return alert("Complete training");
+
+    trainingData.push({title, date, org});
+
+    const row = document.querySelector("#trainingTable tbody").insertRow();
+    row.innerHTML = `<td>${title}</td><td>${date}</td><td>${org}</td>`;
+}
+// SUBMIT FORM
+function submitForm(){
+
+let totalRotation = rotationData.reduce((s,r)=>s+r.hours,0);
+let totalAttendance = attendanceData.reduce((s,a)=>s+a.hours,0);
+
+// STORE DATA OBJECT
+let record = {
+    name: document.getElementById("name").value,
+    birthdate: document.getElementById("birthdate").value,
+    age: document.getElementById("age").value,
+    gender: document.getElementById("gender").value,
+    civilStatus: document.getElementById("civilStatus").value,
+    nationality: document.getElementById("nationality").value,
+
+    address: document.getElementById("address").value,
+    contact: document.getElementById("contact").value,
+    email: document.getElementById("email").value,
+
+    emergencyName: document.getElementById("emergencyName").value,
+    relationship: document.getElementById("relationship").value,
+    emergencyContact: document.getElementById("emergencyContact").value,
+
+    blood: document.getElementById("blood").value,
+    allergies: document.getElementById("allergies").value,
+    conditions: document.getElementById("conditions").value,
+    medications: document.getElementById("medications").value,
+
+    school: document.getElementById("school").value,
+    year: document.getElementById("year").value,
+    studentID: document.getElementById("studentID").value,
+    gpa: document.getElementById("gpa").value,
+
+    totalRotation,
+    totalAttendance,
+    trainings: trainingData.length,
+
+    rotationData: [...rotationData],
+    attendanceData: [...attendanceData],
+    trainingData: [...trainingData]
+};
+
+records.push(record);
+renderTable();
+
+// RESET TEMP ARRAYS
+rotationData = [];
+attendanceData = [];
+trainingData = [];
+
+alert("Record Saved!");
+}
+
+// RENDER SUMMARY TABLE
+function renderTable(){
+    let html = `
+    <h2>Student Records</h2>
+    <table>
+    <tr>
+        <th>Name</th>
+        <th>Age</th>
+        <th>Gender</th>
+        <th>Student ID</th>
+        <th>Action</th>
+    </tr>`;
+
+    records.forEach((rec, index)=>{
+        html += `
+        <tr>
+            <td>${rec.name}</td>
+            <td>${rec.age}</td>
+            <td>${rec.gender}</td>
+            <td>${rec.studentID}</td>
+            <td><button onclick="viewRecord(${index})">See Information</button></td>
+        </tr>`;
+    });
+
+    html += `</table>`;
+    document.getElementById("output").innerHTML = html;
+}
+
+// VIEW FULL DETAILS
+function viewRecord(index){
+    const r = records[index];
+
+    document.getElementById("output").innerHTML = `
+    <button onclick="renderTable()">← Back</button>
+
+    <h2>Full Information</h2>
+
+    <table>
+
+    <tr><th colspan="2">Personal Information</th></tr>
+    <tr><td>Name</td><td>${r.name}</td></tr>
+    <tr><td>Birthdate</td><td>${r.birthdate}</td></tr>
+    <tr><td>Age</td><td>${r.age}</td></tr>
+    <tr><td>Gender</td><td>${r.gender}</td></tr>
+    <tr><td>Civil Status</td><td>${r.civilStatus}</td></tr>
+    <tr><td>Nationality</td><td>${r.nationality}</td></tr>
+
+    <tr><th colspan="2">Contact</th></tr>
+    <tr><td>Address</td><td>${r.address}</td></tr>
+    <tr><td>Contact</td><td>${r.contact}</td></tr>
+    <tr><td>Email</td><td>${r.email}</td></tr>
+
+    <tr><th colspan="2">Emergency</th></tr>
+    <tr><td>Name</td><td>${r.emergencyName}</td></tr>
+    <tr><td>Relationship</td><td>${r.relationship}</td></tr>
+    <tr><td>Contact</td><td>${r.emergencyContact}</td></tr>
+
+    <tr><th colspan="2">Health</th></tr>
+    <tr><td>Blood Type</td><td>${r.blood || "N/A"}</td></tr>
+    <tr><td>Allergies</td><td>${r.allergies || "None"}</td></tr>
+    <tr><td>Conditions</td><td>${r.conditions || "None"}</td></tr>
+    <tr><td>Medications</td><td>${r.medications || "None"}</td></tr>
+
+    <tr><th colspan="2">Academic</th></tr>
+    <tr><td>School</td><td>${r.school}</td></tr>
+    <tr><td>Year</td><td>${r.year}</td></tr>
+    <tr><td>Student ID</td><td>${r.studentID}</td></tr>
+    <tr><td>GPA</td><td>${r.gpa}</td></tr>
+
+    <tr><th colspan="2">Summary</th></tr>
+    <tr><td>Rotation Hours</td><td>${r.totalRotation.toFixed(2)}</td></tr>
+    <tr><td>Attendance Hours</td><td>${r.totalAttendance.toFixed(2)}</td></tr>
+    <tr><td>Trainings</td><td>${r.trainings}</td></tr>
+
+    </table>
+    `;
+}
+
+</script>
+
+</body>
+</html>
